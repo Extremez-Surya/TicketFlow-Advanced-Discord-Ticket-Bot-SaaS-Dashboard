@@ -1,0 +1,99 @@
+const { loadFiles } = require('./fileloader.js');
+const { ApplicationCommandType: { ChatInput, User, Message }, Events } = require('discord.js');
+const { logger, print } = require('./common.js');
+
+async function AppEvents(client) {
+  console.log(print.underline(`\n✎ ᴇᴠᴇɴᴛ-ʟᴏᴀᴅᴇʀ-ʀᴜɴɪɴɢ...`));
+
+  const files = await loadFiles('src/listeners');
+  const validEvents = Object.values(Events);
+
+  for (const file of files) {
+    const event = require(file);
+
+    if (!event.event || !validEvents.includes(event.event)) {
+      logger.Warn(file, `Event Name is either invalid or missing. Please provide a valid Name.`);
+      continue;
+    }
+
+    if (event.once) client.once(event.event, (...args) => event.execute(client, ...args));
+    else client.on(event.event, (...args) => event.execute(client, ...args));
+
+    logger.Info(event.event, `Loaded.`);
+  }
+};
+
+async function AppMessages(client) {
+  console.log(print.underline(`\n✎ ᴍᴇssᴀɢᴇ-ᴄᴏᴍᴍᴀɴᴅ-ʟᴏᴀᴅᴇʀ-ʀᴜɴɪɴɢ...`));
+
+  const files = await loadFiles('src/commands');
+  await client.messageCommands.clear();
+
+  for (const file of files) {
+    const command = require(file);
+
+    if (!command.alias || command.alias.length === 0 || (command.alias.some((alias) => alias === ''))) {
+      logger.Warn(file, `Missing command alias. Please provide a valid command alias to proceed.`);
+      continue;
+    }
+
+    client.messageCommands.set(command.alias[0], command);
+    logger.Info(command.alias.join(','), `Loaded.`);
+  }
+};
+
+async function AppSlashCommands(client) {
+  console.log(print.underline(`\n✎ sʟᴀsʜ-ᴄᴏᴍᴍᴀɴᴅ-ʟᴏᴀᴅᴇʀ-ʀᴜɴɪɴɢ...`));
+
+  const files = await loadFiles('src/slashcommands');
+  await client.slashCommands.clear();
+
+  let CommandsArray = [];
+
+  for (const file of files) {
+    const command = require(file);
+
+    if (!command.name) {
+      logger.Warn(file, 'Missing command name. Please provide a valid command to proceed.');
+      continue;
+    }
+
+    if (command.type == ChatInput && !command.description) {
+      logger.Warn(file, 'A command requires a description. Please provide a description for your commands name.');
+      continue;
+    }
+
+    if ([User, Message].includes(command.type) && command.description) {
+      logger.Warn(file, 'Context commands do not support descriptions.');
+      continue;
+    }
+
+    if (typeof command.execute !== 'function') {
+      logger.Warn(file, `Command file ${command.name} does not export "execute" as a function.`);
+      continue;
+    }
+
+    command.dmPermission ??= false;
+    client.slashCommands.set(command.name, command);
+
+    const { others, execute, ...cmd } = command;
+    CommandsArray.push(cmd);
+
+    logger.Info(command.name, `Loaded.`);
+  }
+
+  try {
+    if (client.application) {
+      await client.application.commands.set(CommandsArray);
+      logger.Info('Commands', `Successfully registered ${CommandsArray.length} slash commands with Discord.`);
+    }
+  } catch (error) {
+    logger.Error('Commands', `Failed to register commands with Discord: ${error.message}`);
+  }
+};
+
+module.exports = {
+  AppEvents,
+  AppMessages,
+  AppSlashCommands
+}

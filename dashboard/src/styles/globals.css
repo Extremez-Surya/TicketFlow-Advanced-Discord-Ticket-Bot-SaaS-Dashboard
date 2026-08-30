@@ -1,0 +1,98 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* Light Mode (Google Clean White) */
+  :root {
+    --bg-background: #F8FAFD;
+    --bg-surface: #FFFFFF;
+    --bg-surface-hover: #F1F4F9;
+    --bg-surface-secondary: #EDF2FA;
+    --border-color: #E2E7EE;
+    --border-light-color: #ECEFF5;
+    --text-primary: #1F1F1F;
+    --text-secondary: #444746;
+    --text-muted: #72777D;
+    color-scheme: light;
+  }
+
+  /* Dark Mode (Google Obsidian Night) */
+  .dark {
+    --bg-background: #0E1015;
+    --bg-surface: #17191E;
+    --bg-surface-hover: #22252C;
+    --bg-surface-secondary: #1D2027;
+    --border-color: #2A2D37;
+    --border-light-color: #353945;
+    --text-primary: #F1F3F4;
+    --text-secondary: #BDC1C6;
+    --text-muted: #80868B;
+    color-scheme: dark;
+  }
+}
+
+body {
+  background-color: var(--bg-background);
+  color: var(--text-primary);
+  font-family: 'Google Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Custom Google-style scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* Discord preview container styles */
+.discord-embed-preview {
+  background-color: #2B2D31;
+  color: #DBDEE1;
+}
+
+.discord-button {
+  transition: all 0.15s ease-in-out;
+}
+
+.discord-button:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.discord-button:active {
+  transform: scale(0.98);
+}
+
+/* Google-style ripple and pulse animations */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+.animate-float {
+  animation: float 4s ease-in-out infinite;
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.05); }
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 6s ease-in-out infinite;
+}

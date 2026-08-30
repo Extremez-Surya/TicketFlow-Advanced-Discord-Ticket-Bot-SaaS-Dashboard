@@ -1,0 +1,41 @@
+{
+  "name": "ticketflow-discord-bot",
+  "version": "1.0.0",
+  "description": "Enterprise-grade Discord Ticket Bot with Real-time Next.js Web Dashboard, Multi-panel Builder, and MongoDB Storage",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "concurrently -n \"BOT,DASHBOARD\" -c \"blue,green\" \"node src/index.js\" \"npm run dashboard\"",
+    "bot": "node src/index.js",
+    "db:reset": "node reset-db.js",
+    "dashboard": "npm --prefix dashboard run dev",
+    "dashboard:build": "npm --prefix dashboard run build",
+    "dashboard:start": "npm --prefix dashboard run start"
+  },
+  "keywords": [
+    "discord-bot",
+    "discord-tickets",
+    "ticket-system",
+    "nextjs",
+    "mongodb",
+    "socketio",
+    "saas",
+    "dashboard"
+  ],
+  "author": "TicketFlow Team",
+  "license": "MIT",
+  "dependencies": {
+    "axios": "^1.20.0",
+    "concurrently": "^10.0.5",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "discord-html-transcripts": "^3.2.0",
+    "discord.js": "^14.25.1",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "glob": "^11.0.2",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.9.4",
+    "socket.io": "^4.8.3"
+  }
+}
